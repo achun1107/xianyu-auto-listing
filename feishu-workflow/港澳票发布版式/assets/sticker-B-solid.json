@@ -1,0 +1,35 @@
+{
+  "style": "solid",
+  "lines": [
+    "全网最低",
+    "包出票",
+    "信誉可查"
+  ],
+  "canvas": {
+    "width": 1440,
+    "height": 1920
+  },
+  "fontSize": 265,
+  "pitch": 339,
+  "rotate": -2,
+  "sticker": {
+    "width": 1129,
+    "height": 1014
+  },
+  "trimmedBox": {
+    "format": "png",
+    "width": 1081,
+    "height": 966,
+    "channels": 4,
+    "premultiplied": false,
+    "trimOffsetLeft": -175,
+    "trimOffsetTop": -448,
+    "hasAlpha": true,
+    "size": 97596
+  },
+  "colors": {
+    "fill": "#C00018",
+    "background": "transparent"
+  },
+  "font": "Noto Sans SC 900"
+}

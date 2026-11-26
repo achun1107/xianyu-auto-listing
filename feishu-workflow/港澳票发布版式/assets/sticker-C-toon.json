@@ -1,0 +1,37 @@
+{
+  "style": "toon",
+  "lines": [
+    "包出票",
+    "不跑票",
+    "无票立赔"
+  ],
+  "canvas": {
+    "width": 1440,
+    "height": 1920
+  },
+  "fontSize": 265,
+  "pitch": 339,
+  "rotate": -8,
+  "sticker": {
+    "width": 1043,
+    "height": 1078
+  },
+  "trimmedBox": {
+    "format": "png",
+    "width": 995,
+    "height": 1030,
+    "channels": 4,
+    "premultiplied": false,
+    "trimOffsetLeft": -265,
+    "trimOffsetTop": -424,
+    "hasAlpha": true,
+    "size": 182123
+  },
+  "colors": {
+    "fill": "#F0EFD8",
+    "innerStroke": "#D81818",
+    "outerStroke": "#180000",
+    "background": "transparent"
+  },
+  "font": "ZCOOL KuaiLe"
+}

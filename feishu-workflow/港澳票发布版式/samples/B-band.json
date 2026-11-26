@@ -1,0 +1,23 @@
+{
+  "base": "C:\\Users\\26096\\Documents\\deepseek-harness\\default-workspace\\xgj-tmp\\hym-feishu\\feishu\\jobs\\pending\\om_x100b7fb2352e20a8dd581c5568d5b25\\base.jpg",
+  "ratio": "3:4",
+  "canvas": {
+    "width": 1440,
+    "height": 1920
+  },
+  "style": "toon",
+  "lines": [
+    "全网最低",
+    "包出票",
+    "信誉可查"
+  ],
+  "position": "bottom",
+  "layout": "band",
+  "sticker": {
+    "width": 1181,
+    "height": 1144,
+    "left": 130,
+    "top": 690
+  },
+  "out": "C:\\Users\\26096\\Documents\\deepseek-harness\\default-workspace\\港澳票-上架工作流\\主图模板\\港澳票发布版式\\samples\\B-band.jpg"
+}

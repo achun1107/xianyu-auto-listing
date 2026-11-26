@@ -1,0 +1,37 @@
+{
+  "style": "toon",
+  "lines": [
+    "全网最低",
+    "包出票",
+    "信誉可查"
+  ],
+  "canvas": {
+    "width": 1440,
+    "height": 1920
+  },
+  "fontSize": 265,
+  "pitch": 339,
+  "rotate": -8,
+  "sticker": {
+    "width": 1130,
+    "height": 1095
+  },
+  "trimmedBox": {
+    "format": "png",
+    "width": 1082,
+    "height": 1047,
+    "channels": 4,
+    "premultiplied": false,
+    "trimOffsetLeft": -172,
+    "trimOffsetTop": -408,
+    "hasAlpha": true,
+    "size": 203537
+  },
+  "colors": {
+    "fill": "#F0EFD8",
+    "innerStroke": "#D81818",
+    "outerStroke": "#180000",
+    "background": "transparent"
+  },
+  "font": "ZCOOL KuaiLe"
+}

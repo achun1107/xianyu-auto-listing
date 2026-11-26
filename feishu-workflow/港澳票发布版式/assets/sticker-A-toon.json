@@ -1,0 +1,37 @@
+{
+  "style": "toon",
+  "lines": [
+    "被跑票找我",
+    "包出票",
+    "秒出无票立赔"
+  ],
+  "canvas": {
+    "width": 1440,
+    "height": 1920
+  },
+  "fontSize": 176,
+  "pitch": 225,
+  "rotate": -8,
+  "sticker": {
+    "width": 1047,
+    "height": 776
+  },
+  "trimmedBox": {
+    "format": "png",
+    "width": 999,
+    "height": 728,
+    "channels": 4,
+    "premultiplied": false,
+    "trimOffsetLeft": -249,
+    "trimOffsetTop": -586,
+    "hasAlpha": true,
+    "size": 153871
+  },
+  "colors": {
+    "fill": "#F0EFD8",
+    "innerStroke": "#D81818",
+    "outerStroke": "#180000",
+    "background": "transparent"
+  },
+  "font": "ZCOOL KuaiLe"
+}

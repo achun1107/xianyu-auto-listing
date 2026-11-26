@@ -1,0 +1,50 @@
+{
+  "id": "hkmo-ticket-v1",
+  "name": "港澳票发布版式",
+  "canvas": {
+    "ratio": "3:4",
+    "width": 1440,
+    "height": 1920
+  },
+  "copies": {
+    "A": {
+      "name": "承诺版",
+      "lines": [
+        "被跑票找我",
+        "包出票",
+        "秒出无票立赔"
+      ]
+    },
+    "B": {
+      "name": "低价版",
+      "lines": [
+        "全网最低",
+        "包出票",
+        "信誉可查"
+      ]
+    },
+    "C": {
+      "name": "保障版",
+      "lines": [
+        "包出票",
+        "不跑票",
+        "无票立赔"
+      ]
+    }
+  },
+  "styles": {
+    "toon": "卡通描边",
+    "solid": "实心朱红"
+  },
+  "layouts": [
+    "band",
+    "bottom",
+    "center",
+    "top"
+  ],
+  "default": {
+    "copy": "A",
+    "style": "toon",
+    "layout": "bottom"
+  }
+}

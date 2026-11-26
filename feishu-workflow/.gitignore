@@ -1,0 +1,11 @@
+cache/
+node_modules/
+jobs/
+pending/
+*.log
+creds.json
+access.json
+inbox.ndjson
+rejected.ndjson
+sent-log.json
+state.json
