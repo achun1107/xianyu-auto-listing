@@ -17,8 +17,8 @@
 
 ## 版式
 
-- `bottom`（默认）：底部深色横幅，字不糊脸、不糊日期
-- `bottom`：底部全幅
+- `band`：底部深色横幅，字不糊脸、不糊日期
+- `bottom`（默认）：底部全幅，贴纸直接叠图
 - `center`：画面居中 + 暗色遮罩
 - `top`：顶部
 
@@ -46,4 +46,6 @@
 - `samples/A-band.jpg`、`B-band.jpg`、`C-band.jpg`：band 版式示例
 
 改文案只能改 `template.json` 后重新生成；员工端不可改。
+
+
 

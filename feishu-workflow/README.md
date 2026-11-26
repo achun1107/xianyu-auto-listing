@@ -1,4 +1,4 @@
-# 港澳票发布版式 / Feishu Workflow
+﻿# 港澳票发布版式 / Feishu Workflow
 
 > 透明贴纸 + 主图合成 + 飞书工单的设计与素材。模板固定三行卖点，员工只选文案 A/B/C，不自由改字。
 
@@ -68,3 +68,4 @@ node compose-main.mjs --base=底图.jpg --style=toon --layout=bottom --scale=0.8
 - 不入库：`creds.json`、`access.json`、`inbox.ndjson`、`jobs/`、`rejected.ndjson`、日志、缓存
 - 本目录已带 `.gitignore` 兜底
 - 字体：站酷快乐体（ZCOOL KuaiLe，Google Fonts / OFL），免费商用；如再分发请保留许可说明
+

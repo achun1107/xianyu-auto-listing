@@ -1,5 +1,5 @@
 {
-  "base": "C:\\Users\\26096\\Documents\\deepseek-harness\\default-workspace\\xgj-tmp\\hym-feishu\\feishu\\jobs\\pending\\om_x100b7fb2352e20a8dd581c5568d5b25\\base.jpg",
+  "base": "<底图>",
   "ratio": "3:4",
   "canvas": {
     "width": 1440,
@@ -19,5 +19,5 @@
     "left": 130,
     "top": 613
   },
-  "out": "C:\\Users\\26096\\Documents\\deepseek-harness\\default-workspace\\港澳票-上架工作流\\主图模板\\港澳票发布版式\\samples\\C-band.jpg"
+  "out": "<输出>"
 }
