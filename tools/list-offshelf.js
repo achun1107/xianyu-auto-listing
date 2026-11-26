@@ -48,10 +48,21 @@ function loadIndex() {
 (async () => {
   const o = await agent.mtop(LIST, { timeout: 180000 });
   const v = typeof o === 'string' ? JSON.parse(o) : (o.result || o);
-  const items = (v.items || []).filter(x => x.status === '1');
+  // 【2026-11-26 更正·重要】这个文件名叫 list-offshelf，但 item.list 返回的是 status=1，
+  //   而 **status=1 是「已售出」，不是「已下架」**。
+  //   真正的「已下架」是 status=-2，且【根本不在 item.list 里】——闲鱼 PC 端不返回下架商品
+  //   （itemGroupList 只有 综合/在售/已售出/描述不符全额退 四组，没有「已下架」组）。
+  //   所以这个工具实际列的是「已售出」的历史链接。文件名保留是为了不破坏现有引用，
+  //   但输出文案改准，免得再拿它当「下架链接池」用。
+  const soldOut = (v.items || []).filter(x => x.status === '1');
+  const offShelf = (v.items || []).filter(x => x.status === '-2');
+  const items = soldOut;
   const idx = loadIndex();
 
-  console.log('已下架: ' + items.length + ' 条\n');
+  console.log('已售出(status=1): ' + soldOut.length + ' 条');
+  console.log('已下架(status=-2): ' + offShelf.length + ' 条' +
+    (offShelf.length ? '' : '（正常 —— item.list 不返回下架商品，只能去闲鱼 App「我卖出的」里看）'));
+  console.log('');
   const rows = items.map(x => {
     const d = idx[x.id] || {};
     return {

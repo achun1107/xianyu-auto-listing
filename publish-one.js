@@ -132,7 +132,25 @@ const STOCK = String((PROFILE.库存 && PROFILE.库存.default != null) ? PROFIL
 // 这四个原来全是写死值：分类恒为「代购」、规格恒为「代拍费/标准」、
 // 发货恒为「面交、包邮全关」、承诺恒为「不勾任何服务承诺」。
 // 解析规则与桌面引擎 publish.js 的 publishOne() 保持一致（两份代码同一套语义，改一处必须改两处）。
-const CAT = PROFILE.分类 || {};
+// 【2026-11-26 加】KUN_CAT 按条覆盖类目（集合链接专用）
+//   背景：场次链接要挂「演出票代拍」，而集合链接实测挂「创业/副业培训」（审核松得多）
+//   或「代购」。店铺档案里只有一个「分类」，所以必须能按条压过。
+//   格式：KUN_CAT=catId:channelCatId:catName
+//         KUN_CAT=50023914:202155826:创业/副业培训
+//   不设 → 完全走档案，行为与以前一致（零影响）。
+//   注意 itemLabelExtList 也用 CAT.catName / CAT.channelCatId，覆盖后两边自动一致。
+const CAT = (function () {
+  const raw = process.env.KUN_CAT || '';
+  if (!raw) return PROFILE.分类 || {};
+  const p = raw.split(':');
+  if (p.length < 2) {
+    console.log('⚠️ KUN_CAT 格式不对（要 catId:channelCatId[:catName]）：' + raw + ' → 忽略，走档案');
+    return PROFILE.分类 || {};
+  }
+  const cat = { catId: p[0], channelCatId: p[1], catName: p[2] || (PROFILE.分类 || {}).catName || '' };
+  console.log('类目（KUN_CAT 覆盖）: ' + cat.catName + '  ' + cat.catId + '/' + cat.channelCatId);
+  return cat;
+})();
 const SHIP = (PROFILE.发货方式 || {}).shipMode || 'nomail';
 const COMMIT = PROFILE.承诺 || {};
 
@@ -278,6 +296,11 @@ const ALL_CITY_KEYS = Object.keys(CITY_AREAS);
  *     这次只做"可配化"，【故意不改那个顺序】以免静默改变已在跑的代拍店行为。
  */
 function resolveAddr(city, wantArea) {
+  // 【2026-11-26 加】集合链接用「全国/全站」当占位值（真实用法：node publish-one.js 全国 全站）。
+  //   这类标题里没有真实城市，如果还走「就近规则」硬落一个城市，
+  //   就会变成「标题写全国、宝贝所在地却是深圳福田区」——既怪又可能被判信息不实。
+  //   直接返回 null → payload 那边走账号默认定位（poi.get 的 selectedPoi），这才是对的。
+  if (/^(全国|全站|全平台|不限|各地)$/.test(String(city || '').trim())) return null;
   const mode = LOC.mode || 'city';
 
   if (mode === 'fixed') {
@@ -750,8 +773,11 @@ const SHOUKAI = LIB['⑨ 刘宪华首开样式（紫块白字+红字三行·居�
   }
   console.log('  全文 ' + fullDesc.length + ' 字，含 ' + (fullDesc.match(/\n/g) || []).length + ' 个换行');
   if (ADDR) console.log('  所在地: ' + ADDR.prov + '/' + ADDR.city + '/' + ADDR.area + '/' + ADDR.divisionId + '（按演唱会城市覆盖）');
-  else console.log('  ⚠️ 所在地: 城市「' + CITY + '」不在 CITY_ADDR 表里 → 按规则就近落到 ' +
-    (ADDR ? ADDR.city + ADDR.area : '（无可用地址）') + '（标题仍是「' + CITY + '」）。要按城市挂请补 CITY_ADDR。');
+  if (/^(全国|全站|全平台|不限|各地)$/.test(String(CITY || '').trim())) {
+    console.log('  所在地: 集合链接（城市占位「' + CITY + '」）→ 用账号默认定位');
+  } else if (!ADDR) {
+    console.log('  ⚠️ 所在地: 城市「' + CITY + '」不在 CITY_ADDR 表里 → 按规则就近落到（无可用地址）（标题仍是「' + CITY + '」）。要按城市挂请补 CITY_ADDR。');
+  }
   // ── 3b. 副图清单（这里只解析，真上传在 DRY 之后）──
   // 背景（2026-10-07）：好易美票务Hope 的现有链接是「1 主图 + 8 副图」，
   //   而本脚本原来只发 1 张。三种给法：

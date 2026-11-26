@@ -92,15 +92,31 @@ const CODE = `
     process.exit(1);
   }
   console.log('全店商品: ' + d.total + ' 条（' + d.pages + ' 页）');
-  // 【2026-10-13 修·口径错误】这个接口返回的 cardList 里**同时含已下架的**，
-  //   靠 `itemStatus` 区分：0 = 在售，1 = 已下架（其余值按未知处理）。
-  //   我第一版直接把总数当"在售"报出去，于是把已下架的也算进去了，
-  //   还据此说过"在售 88 → 78 → 71"—— 那个口径是错的，特此更正。
+  // 【2026-11-26 更正 itemStatus 映射·重要】
+  //   之前这里写的是「0 = 在售，1 = 已下架」——**1 其实是「已售出」，不是已下架**。
+  //   实测依据（2026-11-26）：
+  //     · 一条被下架的商品（走 do-offshelf.js 点「下架」）→ editdetail 返回 itemStatus = -2
+  //     · item.list 的「综合」分组里 41 条 = 在售 14 + 已售出 27，**下架的那两条根本不在里面**
+  //     · 闲鱼 itemGroupList 只有 4 组：综合(52785096) / 在售(52785097) / 已售出(52785098) / 描述不符全额退(-6)
+  //       **没有「已下架」分组**
+  //   结论：
+  //     0  = 在售
+  //     1  = 已售出
+  //     -2 = 已下架（**但不在 item.list 里**，PC 端列表看不到，只能去闲鱼 App「我卖出的」里找）
+  //     -9 = 已删除/审核未过
+  //   这个映射搞错会造成很实际的误判：审计脚本会把「已售出」当成「已下架」去分析，
+  //   而真正想找的「已下架但有权重的老链接」一条都拿不到。
   const onSale = d.items.filter((x) => Number(x.status) === 0);
-  const offShelf = d.items.filter((x) => Number(x.status) === 1);
-  const other = d.items.filter((x) => Number(x.status) !== 0 && Number(x.status) !== 1);
-  console.log('  ├ 在售(status=0): ' + onSale.length + ' 条');
-  console.log('  ├ 已下架(status=1): ' + offShelf.length + ' 条');
+  const soldOut = d.items.filter((x) => Number(x.status) === 1);
+  const offShelf = d.items.filter((x) => Number(x.status) === -2);
+  const other = d.items.filter((x) => ![0, 1, -2].includes(Number(x.status)));
+  console.log('  ├ 在售(status=0):    ' + onSale.length + ' 条');
+  console.log('  ├ 已售出(status=1):  ' + soldOut.length + ' 条');
+  if (offShelf.length) {
+    console.log('  ├ 已下架(status=-2): ' + offShelf.length + ' 条');
+  } else {
+    console.log('  ├ 已下架(status=-2): 0 条（正常 —— item.list 不返回下架商品，要去闲鱼 App 看）');
+  }
   if (other.length) {
     // 【2026-10-14 修·标签撒谎】原来关键词分支里写的是 `status===0 ? '在售' : '已下架'`
     //   —— 于是 status=-9（实测是【已删除/审核未过】那一档）被显示成"已下架"。
