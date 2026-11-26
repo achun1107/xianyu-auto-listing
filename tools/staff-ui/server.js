@@ -360,9 +360,70 @@ const readBody = (req) => new Promise((resolve) => {
   req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch (e) { resolve({}); } });
 });
 
+// ── 访问控制：HTTP Basic Auth（2026-11-26 加）─────────────────
+// 为什么必须加：这个页面能直接【发布上架】【下架商品】【改标题】。
+//   它原来只 listen 127.0.0.1，外网本来就访问不到 —— 但一旦通过
+//   Cloudflare Tunnel 暴露成 xy.hympro.cn，没有认证就等于把发布权限
+//   交给任何拿到域名的人（链接会在聊天记录、浏览器历史、日志里出现）。
+//
+// 密码来源（按优先级）：
+//   ① 环境变量 XY_UI_PASSWORD
+//   ② tools/staff-ui/.ui-password（首次启动自动生成并写这里，之后复用）
+//   ③ 都没有 → 生成 12 位随机密码，打印一次 + 落盘
+// 用户名：XY_UI_USER，默认 boss
+// 例外：/api/health 不校验（隧道探活/健康检查要用）
+const crypto = require('crypto');
+const AUTH_USER = process.env.XY_UI_USER || 'boss';
+const AUTH_FILE = path.join(__dirname, '.ui-password');
+function loadUiPassword() {
+  if (process.env.XY_UI_PASSWORD) return process.env.XY_UI_PASSWORD;
+  try {
+    const s = fs.readFileSync(AUTH_FILE, 'utf8').trim();
+    if (s) return s;
+  } catch (e) { /* 文件不存在，往下生成 */ }
+  const pwd = crypto.randomBytes(9).toString('base64url');   // 12 字符，够强
+  try { fs.writeFileSync(AUTH_FILE, pwd + '\n', 'utf8'); } catch (e) { /* 只读目录也不影响运行 */ }
+  console.log('');
+  console.log('  ⚠️  已生成网页访问密码（首次启动）');
+  console.log('      用户名：' + AUTH_USER);
+  console.log('      密码  ：' + pwd);
+  console.log('      已存到：' + AUTH_FILE + '（下次启动自动复用）');
+  console.log('      要换密码：设环境变量 XY_UI_PASSWORD=新密码，或删掉上面那个文件重启');
+  console.log('');
+  return pwd;
+}
+const AUTH_PWD = loadUiPassword();
+
+function authOK(req) {
+  const h = String(req.headers['authorization'] || '');
+  if (!h.startsWith('Basic ')) return false;
+  let dec = '';
+  try { dec = Buffer.from(h.slice(6), 'base64').toString('utf8'); } catch (e) { return false; }
+  const i = dec.indexOf(':');
+  if (i < 0) return false;
+  const u = dec.slice(0, i);
+  const p = dec.slice(i + 1);
+  // 时间无关比较，避免逐字符试探
+  const eq = (a, b) => {
+    const A1 = Buffer.from(String(a)), B1 = Buffer.from(String(b));
+    if (A1.length !== B1.length) return false;
+    return crypto.timingSafeEqual(A1, B1);
+  };
+  return eq(u, AUTH_USER) && eq(p, AUTH_PWD);
+}
+
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
   const p = u.pathname;
+
+  // ── 认证闸门（/api/health 放行，给隧道探活用）──
+  if (p !== '/api/health' && !authOK(req)) {
+    res.writeHead(401, {
+      'WWW-Authenticate': 'Basic realm="xianyu-staff", charset="UTF-8"',
+      'Content-Type': 'text/plain; charset=utf-8',
+    });
+    return res.end('需要登录（用户名 ' + AUTH_USER + '，密码见启动窗口或 .ui-password）');
+  }
 
   if (p === '/' || p === '/index.html') {
     // ⚠️【2026-11-12 修·性能】这里原来 `await listStores()` 才吐 HTML —— 那个调用要打
